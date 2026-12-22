@@ -40,7 +40,11 @@ to inspect other processes' file descriptors to find pasta, so `CAP_SYS_PTRACE`
 and `CAP_DAC_READ_SEARCH` to list other users' `/proc/<pid>/fd` directories, in
 addition to `CAP_BPF`, `CAP_PERFMON` and `CAP_NET_ADMIN`, plus `CAP_CHOWN`,
 which `-reader-group` needs to hand the pinned maps and their directory to that
-group. The optional service and SELinux policy live in
+group. Once its programs are attached and its maps are published, the command
+drops `CAP_BPF`, `CAP_PERFMON` and `CAP_NET_ADMIN` from every thread's
+effective, permitted and inheritable sets (and `CAP_CHOWN` too when the reader
+group is already in the process's effective or supplementary groups, or when no
+group change is needed). The optional service and SELinux policy live in
 [hardened-proxy-service](https://github.com/nosini/hardened-proxy-service), not in
 this repository. The command sends systemd readiness after publishing its maps
 when `NOTIFY_SOCKET` is set. It refuses to start unless `bpf` appears in

@@ -163,6 +163,10 @@ type Options struct {
 	Pin string
 	// Group is given read access to the pins, or -1 for the observer's own.
 	Group int
+	// DropLoaderCaps drops startup-only capabilities (CAP_BPF, CAP_PERFMON,
+	// CAP_NET_ADMIN, and CAP_CHOWN when re-pinning does not need it) across
+	// all OS threads once programs are attached and maps are published.
+	DropLoaderCaps bool
 }
 
 func hostNetNS() (uint64, error) {
@@ -255,6 +259,14 @@ func Observe(ctx context.Context, options Options, consume func(Event) error) er
 		if published, err = publish(coll, options.Pin, options.Group); err != nil {
 			return err
 		}
+		defer published.close()
+	}
+	if options.DropLoaderCaps {
+		if err := dropLoaderCaps(options.Pin, options.Group); err != nil {
+			return err
+		}
+	}
+	if published != nil {
 		// The heartbeat is independent of event output: a blocked stdout
 		// must not make every flow look stale.
 		beatCtx, stopBeat := context.WithCancel(ctx)
@@ -264,7 +276,6 @@ func Observe(ctx context.Context, options Options, consume func(Event) error) er
 			defer close(beats)
 			beats <- runHeartbeat(beatCtx, beatInterval, published.ensurePins)
 		}()
-		defer published.close()
 		defer func() {
 			stopBeat()
 			<-beats

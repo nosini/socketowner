@@ -30,7 +30,7 @@ func run() error {
 	if flag.NArg() != 0 {
 		return fmt.Errorf("unexpected positional arguments")
 	}
-	options := wine.Options{Cgroup: *cgroup, Sends: *sends, NoRelay: *noRelay, Pin: *pin, Group: -1}
+	options := wine.Options{Cgroup: *cgroup, Sends: *sends, NoRelay: *noRelay, Pin: *pin, Group: -1, DropLoaderCaps: true}
 	if *readerGroup != "" {
 		gid, err := groupID(*readerGroup)
 		if err != nil {
