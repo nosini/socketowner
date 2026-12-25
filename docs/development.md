@@ -141,6 +141,8 @@ git tag -s v1.0.1 -m 'socketowner 1.0.1'
 git push origin v1.0.1
 ```
 
-`.github/workflows/obs.yml` then sets the tag as the revision of the package's
-`_service` on src.opensuse.org, which OBS builds. It needs the `OBS_GIT_TOKEN` secret,
-a src.opensuse.org access token that can write to `Nosini/socketowner`.
+The package on src.opensuse.org then has to name the tag as the `revision` in its
+`_service`. OBS builds it once it has synced that change, which can take over ten
+minutes; an OBS token of type `service` starts the sync at once through
+`https://api.opensuse.org/trigger/runservice`. The maintainer's release script does
+these steps, so this repository holds no credentials for them.
